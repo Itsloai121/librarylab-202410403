@@ -1,0 +1,15 @@
+[E1 SQLi /search] HTTP 200; UNION payload returned 4 user rows: admin:0192023a…, librarian:92016ec2…, sara:0ee85408…, omar:5f4dcc3b…
+[E2 Reflected XSS] raw <script> reflected unescaped: True
+[E3 Stored XSS] anonymous visitor receives unescaped <img onerror>: True
+[E4 IDOR /loans/3 (not logged in)] HTTP 200; leaked email=sara@student.local phone=0791111111
+[E5 /admin as member 'omar'] HTTP 200; page shows password hashes: True
+[E6 Unauth add_book + upload] POST HTTP 302 (no session); evil.html saved=True; served back as text/html; charset=utf-8
+[E6b Path traversal in upload filename] filename='../traversal_probe.txt' -> file created in app root (outside uploads/): True
+[E7 MD5 unsalted] omar's stored hash == md5('password') == 5f4dcc3b5aa765d61d8327deb882cf99 (identical for every user with that password)
+[E8 Forged session (SECRET_KEY='library123')] forged cookie for user_id=1 -> /admin HTTP 200; logged in as admin: True
+[E9 User enumeration] unknown user -> 'Unknown username' True; real user -> 'Wrong password for sara' True
+[E10 CSRF] GET /borrow/4 creates a loan with no token: HTTP 302 -> /loans/4; forms contain csrf_token: False
+[E11 Incomplete logout] session after logout = {'role': 'admin'}
+[E12 Session handling] login() only adds keys to the existing signed cookie; no session.clear()/rotation, no expiry configured (PERMANENT_SESSION_LIFETIME=31 days, 0:00:00, SESSION_COOKIE_SECURE=False)
+[E13 Run configuration (local working copy)] ["app.run(host='0.0.0.0', port=5000)"]  (starter ZIP line 182 is: app.run(host="127.0.0.1", port=5000, debug=True))
+[E14 No password policy] registration with 1-char password -> HTTP 302 redirect to /login
